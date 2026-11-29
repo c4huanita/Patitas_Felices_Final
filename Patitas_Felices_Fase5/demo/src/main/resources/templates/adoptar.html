@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Cómo adoptar - Patitas Felices')}"></head>
+
+<body class="d-flex flex-column min-vh-100 adopt-page">
+    <nav th:replace="~{fragments/header :: nav('adoptar')}"></nav>
+
+    <main class="flex-grow-1">
+        <section class="adopt-hero-section py-5">
+            <div class="container">
+                <div class="adopt-hero-card">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-6">
+                            <div class="adopt-hero-copy">
+                                <span class="page-eyebrow">PROCESO DE ADOPCIÓN</span>
+                                <h1>El primer paso hacia una <span>amistad para toda la vida.</span></h1>
+                                <p>Adoptar es un acto de amor y responsabilidad. Aquí te guiamos de forma sencilla para que conozcas el proceso, resuelvas tus dudas y encuentres a tu nuevo mejor amigo.</p>
+                                <div class="hero-buttons d-flex flex-wrap gap-3 mt-4">
+                                    <a th:href="@{/mascotas}" class="btn custom-btn">Ver mascotas</a>
+                                    <a href="#pasos-adopcion" class="btn custom-btn-outline">Conoce el proceso</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="adopt-hero-visual">
+                                <img th:src="@{/Img/adoptar-hero.jpg}" alt="Persona abrazando a un perro feliz" class="img-fluid">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pasos-adopcion" class="container adopt-process-section py-4 py-lg-5">
+            <div class="process-header text-center mb-5">
+                <span class="page-eyebrow">PASO A PASO</span>
+                <h2>Adopta en cuatro sencillos pasos</h2>
+                <p>Te acompañamos desde el primer clic hasta el envío de tu solicitud. El proceso es simple, visual y fácil de seguir.</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <article class="step-card h-100">
+                        <div class="step-number">1</div>
+                        <div class="step-img-placeholder mb-3">
+                            <img th:src="@{/Img/mascotas.png}" class="img-fluid" alt="Mira las mascotas disponibles">
+                        </div>
+                        <h3>Mira las mascotas</h3>
+                        <p>Ve a la sección <strong>Mascotas</strong> y explora los perritos y gatitos disponibles para adopción.</p>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <article class="step-card h-100">
+                        <div class="step-number">2</div>
+                        <div class="step-img-placeholder mb-3">
+                            <img th:src="@{/Img/elige.png}" class="img-fluid" alt="Elige la mascota ideal">
+                        </div>
+                        <h3>Elige y haz clic</h3>
+                        <p>Selecciona la mascota con la que sientas conexión y presiona el botón <strong>Adoptar</strong>.</p>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <article class="step-card h-100">
+                        <div class="step-number">3</div>
+                        <div class="step-img-placeholder mb-3">
+                            <img th:src="@{/Img/contacto.png}" class="img-fluid" alt="Completa la solicitud con tus datos">
+                        </div>
+                        <h3>Completa tus datos</h3>
+                        <p>Llena el formulario con tu información personal y cuéntanos un poco sobre el hogar que le brindarás.</p>
+                    </article>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <article class="step-card h-100">
+                        <div class="step-number">4</div>
+                        <div class="step-img-placeholder mb-3">
+                            <img th:src="@{/Img/exito.png}" class="img-fluid" alt="Envía tu solicitud de adopción">
+                        </div>
+                        <h3>Envía la solicitud</h3>
+                        <p>Presiona enviar. Recibirás un mensaje de éxito y nuestro equipo se comunicará contigo lo antes posible.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="adopt-info-section py-5">
+            <div class="container">
+                <div class="row g-4 align-items-stretch">
+                    <div class="col-lg-5">
+                        <div class="adopt-image-card h-100">
+                            <img th:src="@{/Img/perro5.jpg}" alt="Perro esperando una oportunidad de adopción" class="img-fluid">
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="adopt-copy-card h-100">
+                            <span class="page-eyebrow">ADOPCIÓN RESPONSABLE</span>
+                            <h2>¿Qué necesitas para adoptar?</h2>
+                            <p>Más que un trámite, adoptar es un compromiso lleno de cariño. Antes de comenzar, considera estos puntos importantes.</p>
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <div class="mini-info-card">
+                                        <i class="bi bi-house-heart"></i>
+                                        <h3>Un hogar seguro</h3>
+                                        <p>Un espacio adecuado, seguro y preparado para recibir a una mascota.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mini-info-card">
+                                        <i class="bi bi-clock-history"></i>
+                                        <h3>Tiempo y dedicación</h3>
+                                        <p>Las mascotas necesitan atención, paseos, juegos y acompañamiento diario.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mini-info-card">
+                                        <i class="bi bi-shield-check"></i>
+                                        <h3>Compromiso responsable</h3>
+                                        <p>Vacunas, controles veterinarios y mucho amor durante toda su vida.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mini-info-card">
+                                        <i class="bi bi-hearts"></i>
+                                        <h3>Paciencia y cariño</h3>
+                                        <p>Algunas mascotas necesitan adaptación y confianza para empezar de nuevo.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="adopt-followup-section py-5">
+            <div class="container">
+                <div class="text-center mb-5">
+                    <span class="page-eyebrow">DESPUÉS DE TU SOLICITUD</span>
+                    <h2>¿Qué sucede luego de enviar el formulario?</h2>
+                    <p>Queremos que sepas qué esperar una vez que nos envías tu solicitud de adopción.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="timeline-card h-100">
+                            <div class="timeline-icon"><i class="bi bi-envelope-paper-heart"></i></div>
+                            <h3>1. Recepción</h3>
+                            <p>Recibimos tu solicitud y registramos tus datos correctamente en el sistema.</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="timeline-card h-100">
+                            <div class="timeline-icon"><i class="bi bi-search-heart"></i></div>
+                            <h3>2. Evaluación</h3>
+                            <p>Revisamos la información enviada para conocer mejor tu perfil como adoptante.</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="timeline-card h-100">
+                            <div class="timeline-icon"><i class="bi bi-telephone-outbound"></i></div>
+                            <h3>3. Contacto</h3>
+                            <p>Nos comunicamos contigo para resolver dudas y coordinar los siguientes pasos.</p>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <div class="timeline-card h-100">
+                            <div class="timeline-icon"><i class="bi bi-house-check"></i></div>
+                            <h3>4. Nueva historia</h3>
+                            <p>Si todo marcha bien, podrás conocer más a tu mascota y continuar el proceso de adopción.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="adopt-faq-section py-5">
+            <div class="container">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-5">
+                        <div class="faq-side-card h-100">
+                            <img th:src="@{/Img/perroinfo.jpg}" alt="Perrito feliz esperando adopción" class="img-fluid faq-side-image">
+                            <div class="faq-side-copy">
+                                <span class="page-eyebrow">RESOLVEMOS TUS DUDAS</span>
+                                <h2>Preguntas frecuentes</h2>
+                                <p>Si es tu primera vez adoptando, aquí encontrarás respuestas rápidas para sentirte más seguro antes de dar el paso.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="accordion custom-accordion" id="faqAdopcion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">
+                                        ¿La adopción tiene algún costo?
+                                    </button>
+                                </h2>
+                                <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#faqAdopcion">
+                                    <div class="accordion-body">
+                                        En Patitas Felices buscamos adopciones responsables. Si existiera alguna condición específica, se te informará durante el proceso y la comunicación con el refugio.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">
+                                        ¿Qué pasa si ya envié mi solicitud?
+                                    </button>
+                                </h2>
+                                <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#faqAdopcion">
+                                    <div class="accordion-body">
+                                        Nuestro equipo revisará tu información y se comunicará contigo para continuar el proceso. Por eso es importante que tus datos de contacto estén correctos.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">
+                                        ¿Puedo adoptar si vivo en un departamento?
+                                    </button>
+                                </h2>
+                                <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#faqAdopcion">
+                                    <div class="accordion-body">
+                                        Sí, siempre que cuentes con un entorno seguro, tiempo y compromiso para brindarle bienestar a la mascota según sus necesidades.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">
+                                        ¿Cómo sé si una mascota es adecuada para mí?
+                                    </button>
+                                </h2>
+                                <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#faqAdopcion">
+                                    <div class="accordion-body">
+                                        Revisa su descripción, edad, tamaño y personalidad. También puedes contactarnos para orientarte y ayudarte a elegir al compañero ideal.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="adopt-final-cta py-5">
+            <div class="container">
+                <div class="final-cta-card">
+                    <div class="row align-items-center g-4">
+                        <div class="col-lg-7">
+                            <span class="page-eyebrow"><i class="bi bi-heart" aria-hidden="true"></i> TU MEJOR AMIGO TE ESPERA</span>
+                            <h2>¿Listo para comenzar una nueva historia?</h2>
+                            <p>Hay una patita esperando encontrarse contigo. Hoy puede ser el inicio de una amistad hermosa y duradera.</p>
+                            <div class="d-flex flex-wrap gap-3 mt-4">
+                                <a th:href="@{/mascotas}" class="btn custom-btn">Ver mascotas disponibles</a>
+                                <a th:href="@{/contacto}" class="btn custom-btn-outline">Hacer una consulta</a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 text-center text-lg-end">
+                            <img th:src="@{/Img/gatonav.jpg}" alt="Gato negro esperando una familia" class="final-cta-image img-fluid">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

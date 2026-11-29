@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Patitas Felices - Inicio')}"></head>
+
+<body class="home-page d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/header :: nav('index')}"></nav>
+    <header class="hero-section position-relative overflow-hidden">
+        <img th:src="@{/Img/golden-banner-principal.jpg}" alt="Golden retriever en la playa" class="hero-bg-img">
+        <div class="hero-overlay d-flex align-items-center">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-6 col-md-8">
+                        <div class="hero-badge" th:if="${totalMascotas > 0}"
+                            th:text="${totalMascotas} + ' mascotas esperan un hogar'">15 mascotas esperan un hogar</div>
+                        <h1>Cambia una vida,<br><span>incluida la tuya.</span></h1>
+                        <p>Encuentra al compañero perfecto en nuestro refugio. Cada mascota que ves aquí merece amor, un
+                            hogar y una segunda oportunidad.</p>
+                        <div class="hero-buttons">
+                            <a th:href="@{/mascotas}" class="btn custom-btn">Ver mascotas</a>
+                            <a th:href="@{/adoptar}" class="btn custom-btn-outline">Cómo adoptar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+    <section class="container mascotas-section my-5">
+        <div class="section-title text-center mb-4">
+            <span class="home-eyebrow">NUESTROS AMIGOS</span>
+            <h2>Busca tu compañero ideal</h2>
+            <p class="section-intro">Conoce a quienes esperan comenzar una nueva historia contigo.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4" th:each="m : ${destacadas}">
+                <div th:replace="~{fragments/mascota-card :: tarjeta(${m})}"></div>
+            </div>
+            <div class="col-12 text-center py-4" th:if="${#lists.isEmpty(destacadas)}">
+                <p class="text-muted fs-5">Pronto publicaremos nuevas mascotas en adopción.</p>
+            </div>
+        </div>
+
+        <div class="text-center mt-4" th:if="${not #lists.isEmpty(destacadas)}">
+            <a th:href="@{/mascotas}" class="btn custom-btn px-4">Explorar catálogo de mascotas</a>
+        </div>
+    </section>
+
+    <section class="banner-adopcion">
+        <div class="container banner-content">
+            <div class="banner-copy">
+                <span class="home-eyebrow"><i class="bi bi-heart" aria-hidden="true"></i> UNA SEGUNDA OPORTUNIDAD</span>
+                <h2>No compres, <span>adopta.</span></h2>
+                <p>No necesitan un hogar perfecto. Solo necesitan uno donde los quieran de verdad.</p>
+                <a class="btn custom-btn" th:href="@{/mascotas}">Quiero adoptar &rarr;</a>
+            </div>
+            <img class="banner-pet" th:src="@{/Img/perrito-mini.png}" alt="Perrito esperando un hogar" loading="lazy">
+        </div>
+    </section>
+
+    <section id="contacto" class="container contacto-section my-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6 contacto-info mb-4 mb-lg-0">
+                <span class="home-eyebrow">ESCRÍBENOS</span>
+                <h2>Da el primer paso hoy</h2>
+                <p>Cuéntanos qué mascota te interesó o haznos cualquier pregunta. Te respondemos en menos de 24 horas.
+                </p>
+                <ul class="lista-contacto">
+                    <li>
+                        <div class="icono-contacto me-3">
+                            <i class="bi bi-geo-alt-fill fs-3 text-primary"></i>
+                        </div>
+                        <div>
+                            <strong>Calle Esperanza 42, Ciudad Lima Norte</strong><br>
+                            <small>Visítanos de Lun–Sáb 9am–6pm</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icono-contacto me-3">
+                            <i class="bi bi-telephone-fill fs-3 text-primary"></i>
+                        </div>
+                        <div>
+                            <strong>+51 999 888 777</strong><br>
+                            <small>Llámanos o manda WhatsApp</small>
+                        </div>
+                    </li>
+                    <li>
+                        <div class="icono-contacto me-3">
+                            <i class="bi bi-envelope-fill fs-3 text-primary"></i>
+                        </div>
+                        <div>
+                            <strong>patitasfelices@gmail.com</strong><br>
+                            <small>Respuesta en menos de 24h</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card form-card home-contact-card text-center">
+                    <div class="card-body">
+                        <div class="contact-symbol"><i class="bi bi-chat-heart" aria-hidden="true"></i></div>
+                        <h3 class="mt-3">¿Tienes alguna pregunta?</h3>
+                        <p class="text-muted">Escríbenos desde el formulario de contacto y te respondemos lo antes posible.</p>
+                        <a th:href="@{/contacto}" class="btn custom-btn">Ir al formulario de contacto</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

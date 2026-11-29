@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Gestión de Solicitudes - Admin')}"></head>
+
+<body class="d-flex flex-column min-vh-100 admin-page">
+
+    <nav th:replace="~{fragments/header :: nav('admin')}"></nav>
+
+    <main class="container admin-main my-4 my-lg-5 flex-grow-1">
+        <div class="admin-banner">
+            <div class="admin-banner-copy">
+                <span class="admin-eyebrow"><i class="bi bi-clipboard-check" aria-hidden="true"></i> GESTIÓN DEL REFUGIO</span>
+                <h1>Solicitudes de adopción</h1>
+                <p>Revisa las solicitudes y gestiona el proceso de adopción.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 admin-layout">
+            <div class="col-12 col-lg-3 col-xl-2">
+                <div th:replace="~{fragments/sidebar :: menu('solicitudes')}"></div>
+            </div>
+
+            <div class="col-12 col-lg-9 col-xl-10 admin-content">
+
+                <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <form th:action="@{/admin/solicitudes}" method="GET" class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label for="categoriaId" class="form-label fw-bold small mb-1">1. Filtrar por Categoría</label>
+                                <select id="categoriaId" name="categoriaId" class="form-select form-select-sm" data-reset-target="selectMascotaAdmin" data-auto-submit="true">
+                                    <option value="">-- Todas las categorías --</option>
+                                    <option th:each="c : ${categorias}" 
+                                            th:value="${c.id}" 
+                                            th:text="${c.nombre}"
+                                            th:selected="${c.id == categoriaSeleccionada}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="selectMascotaAdmin" class="form-label fw-bold small mb-1">2. Filtrar por Mascota (Cascada)</label>
+                                <select id="selectMascotaAdmin" name="mascotaId" class="form-select form-select-sm" data-auto-submit="true">
+                                    <option value="">-- Todas las mascotas de la categoría --</option>
+                                    <option th:each="m : ${mascotasDelSelect}" 
+                                            th:value="${m.id}" 
+                                            th:text="${m.nombre}"
+                                            th:selected="${m.id == mascotaSeleccionada}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-grid">
+                                <a th:href="@{/admin/solicitudes}" class="btn btn-sm btn-outline-secondary">Ver todas</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold">
+                        Listado de Solicitudes (Con Consulta Multitabla y DTO)
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">ID</th>
+                                        <th>Solicitante</th>
+                                        <th>Mascota (Categoría)</th>
+                                        <th>Fecha</th>
+                                        <th>Estado</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="s : ${solicitudes}">
+                                        <td class="text-center" th:text="${s.id}">1</td>
+                                        <td>
+                                            <strong th:text="${s.nombreCompleto}">Nombre</strong><br>
+                                            <small class="text-muted" th:text="${s.telefono}">Teléfono</small><br>
+                                            <small class="text-primary" th:text="${s.emailUsuario}">Correo</small>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold" th:text="${s.nombreMascota}">Mascota</span><br>
+                                            <span class="badge bg-info text-dark" th:text="${s.categoriaMascota}">Cat</span>
+                                        </td>
+                                        <td th:text="${s.fechaSolicitud}">2026-10-26</td>
+                                        <td>
+                                            <span class="badge" th:classappend="${s.estado?.claseBadge}"
+                                                  th:text="${s.estado}">Pendiente</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span th:unless="${s.estado.activa}" class="text-muted small">Decisión final</span>
+                                            <form th:if="${s.estado.activa}" th:action="@{/admin/solicitudes/estado}" method="POST" class="d-inline">
+                                                <input type="hidden" name="id" th:value="${s.id}" />
+                                                <input type="hidden" name="categoriaId" th:if="${categoriaSeleccionada != null}" th:value="${categoriaSeleccionada}" />
+                                                <input type="hidden" name="mascotaId" th:if="${mascotaSeleccionada != null}" th:value="${mascotaSeleccionada}" />
+                                                <select name="estado" class="form-select form-select-sm d-inline-block w-auto mb-1" data-auto-submit="true">
+                                                    <option th:each="est : ${estados}"
+                                                            th:unless="${est.name() == 'PENDIENTE' and s.estado.name() == 'EN_REVISION'}"
+                                                            th:value="${est.name()}" th:text="${est.etiqueta}" th:selected="${est == s.estado}"></option>
+                                                </select>
+                                            </form>
+                                            <br th:if="${s.estado.activa}">
+                                            <form th:if="${s.estado.activa}" th:action="@{/admin/solicitudes/eliminar/{id}(id=${s.id})}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('¿Seguro de eliminar esta solicitud?');">
+                                                <input type="hidden" name="categoriaId" th:if="${categoriaSeleccionada != null}" th:value="${categoriaSeleccionada}" />
+                                                <input type="hidden" name="mascotaId" th:if="${mascotaSeleccionada != null}" th:value="${mascotaSeleccionada}" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar solicitud" aria-label="Eliminar solicitud">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(solicitudes)}">
+                                        <td colspan="6" class="text-center py-4 text-muted">No hay solicitudes registradas con estos filtros.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

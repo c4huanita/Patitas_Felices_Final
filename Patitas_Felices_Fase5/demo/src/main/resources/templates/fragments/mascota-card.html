@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div class="card mascota-card h-100" th:fragment="tarjeta(m)">
+        <div class="card-img-container">
+            <img th:if="${not #strings.isEmpty(m.imagen)}" th:src="@{${m.imagen}}" th:alt="${m.nombre}"
+                class="img-fluid" loading="lazy" decoding="async">
+            <div th:unless="${not #strings.isEmpty(m.imagen)}" class="sin-foto"><i class="bi bi-image"></i></div>
+            <span class="badge custom-badge" th:if="${m.personalidad != null}" th:text="${m.personalidad}">Personalidad</span>
+        </div>
+        <div class="card-body">
+            <div class="pet-heading">
+                <h3 th:text="${m.nombre}">Nombre</h3>
+                <span class="badge pet-status" th:classappend="${m.estado.claseBadge}" th:text="${m.estado}">Estado</span>
+            </div>
+            <p class="mascota-raza" th:text="${m.nombreRaza}">Raza</p>
+            <div class="pet-meta">
+                <span><i class="bi bi-calendar3" aria-hidden="true"></i> <span th:text="${m.edad}">Edad</span></span>
+                <span><i class="bi bi-gender-ambiguous" aria-hidden="true"></i> <span th:text="${m.sexo}">Sexo</span></span>
+                <span><i class="bi bi-rulers" aria-hidden="true"></i> <span th:text="${m.tamano}">Tamaño</span></span>
+            </div>
+            <p class="mascota-desc" th:text="${m.descripcion}">Descripción</p>
+            <div class="card-actions">
+                <a th:if="${m.estado.name() == 'DISPONIBLE'}" class="btn custom-btn"
+                   th:href="@{/mascotas/{id}(id=${m.id}, adoptar=true)}">Adoptar &rarr;</a>
+                <a class="btn custom-btn-outline" th:href="@{/mascotas/{id}(id=${m.id})}">Ver detalles</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

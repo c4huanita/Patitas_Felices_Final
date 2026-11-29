@@ -1,0 +1,151 @@
+### Pruebas de seguridad y API (extensión «REST Client» de VS Code o HTTP Client de IntelliJ)
+### No contiene secretos: reemplaza las contraseñas por las de tu entorno.
+@host = http://localhost:8085
+
+### 1) Sin token -> 401
+GET {{host}}/api/mascotas
+
+### 2) Login incorrecto -> 401
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@patitas.com", "password": "incorrecta" }
+
+### 3) Login del administrador -> 200 con token
+# @name loginAdmin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@patitas.com", "password": "CONTRASEÑA_DEL_ADMIN" }
+
+###
+@tokenAdmin = {{loginAdmin.response.body.token}}
+
+### 4) Listar mascotas con token -> 200
+GET {{host}}/api/mascotas
+Authorization: Bearer {{tokenAdmin}}
+
+### 5) Crear mascota (solo ADMIN) -> 201
+POST {{host}}/api/admin/mascotas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nombre": "Prueba", "razaId": 1, "categoriaId": 1, "edadValor": 2, "edadUnidad": "ANIOS",
+  "sexo": "MACHO", "tamano": "MEDIANO", "peso": 10.5, "personalidad": "Tranquilo",
+  "descripcion": "Mascota de prueba creada desde la API." }
+
+### 6) Crear con datos inválidos -> 400 con el detalle de cada campo
+POST {{host}}/api/admin/mascotas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nombre": "", "edadValor": 99, "peso": -1 }
+
+### 7) Token alterado -> 401
+GET {{host}}/api/mascotas
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.token.alterado
+
+### 8) Login de un ADOPTANTE (crea uno desde el registro web)
+# @name loginAdoptante
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "adoptante@ejemplo.com", "password": "CONTRASEÑA_DEL_ADOPTANTE" }
+
+###
+@tokenAdoptante = {{loginAdoptante.response.body.token}}
+
+### 9) Adoptante intenta crear una mascota -> 403
+POST {{host}}/api/admin/mascotas
+Authorization: Bearer {{tokenAdoptante}}
+Content-Type: application/json
+
+{ "nombre": "NoDebe" }
+
+### 10) Adoptante ve solo sus solicitudes -> 200
+GET {{host}}/api/solicitudes
+Authorization: Bearer {{tokenAdoptante}}
+
+### 11) Adoptante intenta cambiar un estado -> 403
+PATCH {{host}}/api/solicitudes/1/estado
+Authorization: Bearer {{tokenAdoptante}}
+Content-Type: application/json
+
+{ "estado": "APROBADA" }
+
+### =====================================================================
+### FASE 3: ciclo de adopción (reemplaza los ids por los de tu base de datos)
+### Requiere los tokens de arriba: tokenAdmin y tokenAdoptante.
+### =====================================================================
+
+### 12) El catálogo expone el estado de cada mascota (DISPONIBLE / ADOPTADA) -> 200
+GET {{host}}/api/mascotas
+Authorization: Bearer {{tokenAdoptante}}
+
+### 13) El estado NO se puede forzar al crear: el campo se ignora y la mascota nace DISPONIBLE -> 201
+POST {{host}}/api/admin/mascotas
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "nombre": "Estado", "razaId": 1, "categoriaId": 1, "edadValor": 2, "edadUnidad": "ANIOS",
+  "sexo": "MACHO", "tamano": "MEDIANO", "peso": 10.5, "personalidad": "Tranquilo",
+  "descripcion": "Prueba: el estado no se puede forzar.", "estado": "ADOPTADA" }
+
+### 14) Adoptante crea una solicitud para una mascota DISPONIBLE -> 201 (queda PENDIENTE)
+POST {{host}}/api/solicitudes
+Authorization: Bearer {{tokenAdoptante}}
+Content-Type: application/json
+
+{ "mascotaId": 1, "dni": "12345678", "nombreCompleto": "Ana Perez", "telefono": "987654321",
+  "motivo": "Tengo casa con jardin y tiempo." }
+
+### 15) Repetir la misma solicitud activa -> 409
+POST {{host}}/api/solicitudes
+Authorization: Bearer {{tokenAdoptante}}
+Content-Type: application/json
+
+{ "mascotaId": 1, "dni": "12345678", "nombreCompleto": "Ana Perez", "telefono": "987654321",
+  "motivo": "Tengo casa con jardin y tiempo." }
+
+### 16) ADMIN aprueba la solicitud (ajusta el id) -> 200; la mascota pasa a ADOPTADA y las demás activas a RECHAZADA
+PATCH {{host}}/api/solicitudes/1/estado
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "estado": "APROBADA" }
+
+### 17) Aprobar de nuevo la misma solicitud es idempotente -> 200
+PATCH {{host}}/api/solicitudes/1/estado
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "estado": "APROBADA" }
+
+### 18) Cambiar una solicitud final (ya APROBADA) -> 409
+PATCH {{host}}/api/solicitudes/1/estado
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "estado": "RECHAZADA" }
+
+### 19) Nueva solicitud sobre la mascota ya ADOPTADA -> 409
+POST {{host}}/api/solicitudes
+Authorization: Bearer {{tokenAdoptante}}
+Content-Type: application/json
+
+{ "mascotaId": 1, "dni": "12345678", "nombreCompleto": "Ana Perez", "telefono": "987654321",
+  "motivo": "Intento sobre una mascota adoptada." }
+
+### 20) Eliminar una mascota con historial de solicitudes -> 409 (nunca 500)
+DELETE {{host}}/api/admin/mascotas/1
+Authorization: Bearer {{tokenAdmin}}
+
+### 21) Eliminar una mascota sin historial (usa el id de la creada en la prueba 13) -> 204
+DELETE {{host}}/api/admin/mascotas/ID_DE_LA_MASCOTA_SIN_SOLICITUDES
+Authorization: Bearer {{tokenAdmin}}
+
+### 22) Login con correo mal formado -> 400 (validación @Email)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "no-es-un-correo", "password": "x" }

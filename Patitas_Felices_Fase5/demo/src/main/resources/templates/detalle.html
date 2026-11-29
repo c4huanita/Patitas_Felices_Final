@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(${mascota.nombre} + ' - Patitas Felices')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/header :: nav('mascotas')}"></nav>
+
+    <main class="container my-5 flex-grow-1">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/mascotas}">Mascotas</a></li>
+                <li class="breadcrumb-item active" aria-current="page" th:text="${mascota.nombre}">Nombre</li>
+            </ol>
+        </nav>
+
+        <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+        <div class="row g-5 align-items-start">
+            <div class="col-lg-6">
+                <div class="detalle-foto">
+                    <img th:if="${not #strings.isEmpty(mascota.imagen)}" th:src="@{${mascota.imagen}}"
+                        th:alt="${mascota.nombre}">
+                    <div th:unless="${not #strings.isEmpty(mascota.imagen)}" class="sin-foto"><i class="bi bi-image"></i></div>
+                    <span class="badge custom-badge" th:if="${mascota.personalidad != null}"
+                        th:text="${mascota.personalidad}">Personalidad</span>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <span class="detalle-categoria" th:if="${mascota.categoria != null}"
+                    th:text="${mascota.categoria.nombre}">Categoría</span>
+                <h1 class="fw-bold mb-1" th:text="${mascota.nombre}">Nombre</h1>
+                <p class="text-muted fs-5" th:text="${mascota.nombreRaza}">Raza</p>
+
+                <dl class="row detalle-datos">
+                    <dt class="col-5 col-sm-4">Edad</dt>
+                    <dd class="col-7 col-sm-8" th:text="${mascota.edad}">2 años</dd>
+
+                    <dt class="col-5 col-sm-4">Sexo</dt>
+                    <dd class="col-7 col-sm-8" th:text="${mascota.sexo}">Macho</dd>
+
+                    <dt class="col-5 col-sm-4">Tamaño</dt>
+                    <dd class="col-7 col-sm-8" th:text="${mascota.tamano}">Mediano</dd>
+
+                    <dt class="col-5 col-sm-4">Estado</dt>
+                    <dd class="col-7 col-sm-8">
+                        <span class="badge" th:classappend="${mascota.estado.claseBadge}"
+                            th:text="${mascota.estado}">Disponible</span>
+                    </dd>
+
+                    <th:block th:if="${mascota.peso != null}">
+                        <dt class="col-5 col-sm-4">Peso</dt>
+                        <dd class="col-7 col-sm-8" th:text="${mascota.peso} + ' kg'">12 kg</dd>
+                    </th:block>
+
+                    <th:block th:if="${mascota.personalidad != null}">
+                        <dt class="col-5 col-sm-4">Personalidad</dt>
+                        <dd class="col-7 col-sm-8" th:text="${mascota.personalidad}">Juguetón</dd>
+                    </th:block>
+                </dl>
+
+                <h2 class="h5 fw-bold">Sobre <span th:text="${mascota.nombre}">la mascota</span></h2>
+                <p class="detalle-descripcion" th:text="${mascota.descripcion}">Descripción</p>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    
+                    <button th:if="${session.usuario != null and mascota.estado.name() == 'DISPONIBLE'}" type="button"
+                        class="btn custom-btn btn-lg" data-bs-toggle="modal"
+                        data-bs-target="#modalAdopcion">Quiero adoptar &rarr;</button>
+                    <a th:if="${session.usuario == null and mascota.estado.name() == 'DISPONIBLE'}"
+                        th:href="@{/mascotas/{id}(id=${mascota.id},adoptar=true)}" class="btn custom-btn btn-lg">
+                        Inicia sesión para adoptar &rarr;</a>
+                    <span th:if="${mascota.estado.name() != 'DISPONIBLE'}"
+                        class="align-self-center fw-bold text-muted">Esta mascota ya fue adoptada</span>
+                    <a th:href="@{/mascotas}" class="btn btn-outline-dark rounded-pill btn-lg">&larr; Volver al catálogo</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="modalAdopcion"
+        th:if="${session.usuario != null and mascota.estado.name() == 'DISPONIBLE'}" tabindex="-1" aria-labelledby="modalAdopcionTitulo" aria-hidden="true"
+        th:data-auto-abrir="${abrirModalAdopcion}">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalAdopcionTitulo">
+                        Solicitud de adopción: <span th:text="${mascota.nombre}">Mascota</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form th:action="@{/mascotas/{id}/adoptar(id=${mascota.id})}" th:object="${solicitudAdopcion}"
+                        method="POST">
+                        <div class="mb-3">
+                            <label for="dni" class="form-label fw-bold">DNI *</label>
+                            <input type="text" th:field="*{dni}" class="form-control"
+                                   maxlength="8" inputmode="numeric" pattern="[0-9]{8}"
+                                   title="Ingresa exactamente 8 dígitos" placeholder="Ej. 12345678"
+                                   required th:classappend="${#fields.hasErrors('dni')}
+                                                            ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('dni')}"
+                                 th:errors="*{dni}"></div>
+                            <div class="form-text">Escribe tu DNI (8 dígitos).</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nombreCompleto" class="form-label fw-bold">Nombre completo *</label>
+                            <input type="text" th:field="*{nombreCompleto}" class="form-control" maxlength="100"
+                                minlength="3" required pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+" title="Solo letras y espacios"
+                                placeholder="Ingresa tu nombre"
+                                th:classappend="${#fields.hasErrors('nombreCompleto')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombreCompleto')}"
+                                th:errors="*{nombreCompleto}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telefono" class="form-label fw-bold">Teléfono / Celular *</label>
+                            <input type="tel" th:field="*{telefono}" class="form-control" maxlength="9"
+                                inputmode="numeric" placeholder="Ej. 999888777"
+                                th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" pattern="[0-9]{9}"
+                                title="Ingresa exactamente 9 dígitos" required>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}"
+                                th:errors="*{telefono}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label fw-bold">¿Por qué deseas adoptar? *</label>
+                            <textarea th:field="*{motivo}" class="form-control" rows="3" maxlength="500" minlength="10" required
+                                placeholder="Cuéntanos un poco sobre tu hogar..."
+                                th:classappend="${#fields.hasErrors('motivo')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('motivo')}"
+                                th:errors="*{motivo}"></div>
+                        </div>
+                        <button type="submit" class="btn custom-btn w-100">Enviar solicitud</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

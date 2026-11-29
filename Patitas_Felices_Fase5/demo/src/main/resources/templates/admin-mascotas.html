@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Gestión de Mascotas - Admin')}"></head>
+
+<body class="d-flex flex-column min-vh-100 admin-page">
+
+    <nav th:replace="~{fragments/header :: nav('admin')}"></nav>
+
+    <main class="container admin-main my-4 my-lg-5 flex-grow-1">
+        <div class="admin-banner">
+            <div class="admin-banner-copy">
+                <span class="admin-eyebrow"><i class="bi bi-heart" aria-hidden="true"></i> GESTIÓN DEL REFUGIO</span>
+                <h1>Gestión de mascotas</h1>
+                <p>Registra y actualiza la información de los animales del refugio.</p>
+            </div>
+            <div class="admin-banner-action"><a th:href="@{/admin/mascotas(nueva=true)}" class="btn btn-primary d-flex align-items-center gap-2">
+                        <i class="bi bi-plus-circle"></i> Registrar nueva mascota
+                    </a></div>
+        </div>
+        <div class="row g-4 admin-layout">
+
+            <div class="col-12 col-lg-3 col-xl-2">
+                <div th:replace="~{fragments/sidebar :: menu('mascotas')}"></div>
+            </div>
+
+            <div class="col-12 col-lg-9 col-xl-10 admin-content">
+                <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+                
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold">Lista de Mascotas Registradas en Base de Datos</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center admin-id-column">ID</th>
+                                        <th class="text-center">Foto</th>
+                                        <th>Nombre</th>
+                                        <th>Raza</th>
+                                        <th>Categoría</th>
+                                        <th>Edad</th>
+                                        <th>Sexo</th>
+                                        <th>Peso</th>
+                                        <th>Estado</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="m : ${mascotas}">
+                                        <td class="text-center" th:text="${m.id}">1</td>
+                                        <td class="text-center">
+                                            <img th:if="${m.imagen != null and !m.imagen.isEmpty()}" th:src="@{${m.imagen}}"
+                                                alt="Foto" class="rounded border admin-thumbnail">
+                                            <i th:if="${m.imagen == null or m.imagen.isEmpty()}"
+                                                class="bi bi-image text-muted fs-4"></i>
+                                        </td>
+                                        <td class="fw-bold" th:text="${m.nombre}">Nombre</td>
+                                        <td th:text="${m.nombreRaza}">Raza</td>
+                                        <td>
+                                            <span class="badge bg-secondary" th:if="${m.categoria != null}"
+                                                th:text="${m.categoria.nombre}">Categoría</span>
+                                        </td>
+                                        <td th:text="${m.edad}">Edad</td>
+                                        <td th:text="${m.sexo}">Sexo</td>
+                                        <td>
+                                            <span th:if="${m.peso != null}" th:text="${m.peso} + ' kg'">10 kg</span>
+                                            <span th:if="${m.peso == null}" class="text-muted">-</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" th:classappend="${m.estado.claseBadge}"
+                                                th:text="${m.estado}">Disponible</span>
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <a th:href="@{/admin/mascotas/editar/{id}(id=${m.id})}"
+                                                class="btn btn-sm btn-outline-warning me-1">
+                                                <i class="bi bi-pencil-square"></i> Editar
+                                            </a>
+                                            <form th:action="@{/admin/mascotas/eliminar/{id}(id=${m.id})}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('¿Seguro que deseas eliminar esta mascota? Si tiene solicitudes registradas (historial) no se podrá eliminar.');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(mascotas)}">
+                                        <td colspan="10" class="text-center py-4 text-muted">No hay mascotas registradas
+                                            todavía.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ================= MODAL REGISTRAR / EDITAR ================= -->
+    <div class="modal fade" id="modalMascota" th:attr="data-auto-abrir=${abrirModal}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form th:action="@{/admin/mascotas/guardar}" th:object="${mascotaNueva}" method="post"
+                    enctype="multipart/form-data">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title"
+                            th:text="${mascotaNueva.id == null} ? 'Registrar Nueva Mascota' : 'Editar Mascota'">
+                            Mascota</h5>
+                        <a th:href="@{/admin/mascotas}" class="btn-close" aria-label="Cerrar"></a>
+                    </div>
+                    <div class="modal-body">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nombre" class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" th:field="*{nombre}" placeholder="Ej: Max"
+                                    required minlength="2" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+" title="Solo letras y espacios"
+                                    th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" />
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="raza_id" class="form-label">Raza *</label>
+                                <select class="form-select" id="raza_id" th:field="*{raza.id}" required
+                                    th:classappend="${#fields.hasErrors('raza')} ? 'is-invalid'">
+                                    <option value="">Selecciona una raza...</option>
+                                    <option th:each="r : ${razas}" th:value="${r.id}" th:text="${r.nombre}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('raza')}" th:errors="*{raza}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="categoria_id" class="form-label">Categoría *</label>
+                                <select class="form-select" id="categoria_id" th:field="*{categoria.id}"
+                                    th:classappend="${#fields.hasErrors('categoria')} ? 'is-invalid'">
+                                    <option value="">Selecciona una categoría...</option>
+                                    <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="sexo" class="form-label">Sexo *</label>
+                                <select class="form-select" th:field="*{sexo}" required
+                                    th:classappend="${#fields.hasErrors('sexo')} ? 'is-invalid'">
+                                    <option value="">Selecciona...</option>
+                                    <option th:each="s : ${sexos}" th:value="${s.name()}" th:text="${s.etiqueta}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('sexo')}" th:errors="*{sexo}"></div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="edadValor" class="form-label">Edad *</label>
+                                <div class="input-group has-validation">
+                                    <input type="number" class="form-control" th:field="*{edadValor}" placeholder="Ej: 4"
+                                        min="1" max="30" step="1" required
+                                        th:classappend="${#fields.hasErrors('edadValor')} ? 'is-invalid'" />
+                                    <select class="form-select" id="edadUnidad" th:field="*{edadUnidad}" required
+                                        aria-label="Unidad de la edad"
+                                        th:classappend="${#fields.hasErrors('edadUnidad')} ? 'is-invalid'">
+                                        <option value="">Unidad...</option>
+                                        <option th:each="u : ${unidadesEdad}" th:value="${u.name()}" th:text="${u.etiqueta}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('edadValor')}" th:errors="*{edadValor}"></div>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('edadUnidad')}" th:errors="*{edadUnidad}"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="tamano" class="form-label">Tamaño *</label>
+                                <select class="form-select" th:field="*{tamano}" required
+                                    th:classappend="${#fields.hasErrors('tamano')} ? 'is-invalid'">
+                                    <option value="">Selecciona...</option>
+                                    <option th:each="t : ${tamanos}" th:value="${t.name()}" th:text="${t.etiqueta}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('tamano')}" th:errors="*{tamano}"></div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="peso" class="form-label">Peso (kg) *</label>
+                                <input type="number" inputmode="decimal" class="form-control" th:field="*{peso}"
+                                    placeholder="Ej: 12.5" min="0.1" max="120" step="0.1" required
+                                    th:classappend="${#fields.hasErrors('peso')} ? 'is-invalid'" />
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('peso')}" th:errors="*{peso}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="personalidad" class="form-label">Personalidad</label>
+                            <input type="text" class="form-control" th:field="*{personalidad}"
+                                placeholder="Ej: Juguetón" maxlength="50" pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ,]+" title="Solo letras, espacios y comas"
+                                th:classappend="${#fields.hasErrors('personalidad')} ? 'is-invalid'" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('personalidad')}" th:errors="*{personalidad}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="file" class="form-label">
+                                Foto de la Mascota (PNG / JPG)
+                                <span th:if="${mascotaNueva.id != null}" class="text-muted">- opcional, deja vacío para conservar la actual</span>
+                            </label>
+                            <div class="mb-2" th:if="${mascotaNueva.imagen != null and !mascotaNueva.imagen.isEmpty()}">
+                                <img th:src="@{${mascotaNueva.imagen}}" alt="Foto actual" class="rounded border admin-preview">
+                            </div>
+                            <input id="file" data-preview-target="vistaPreviaMascota" type="file" class="form-control" name="file" accept="image/png, image/jpeg"
+                                th:classappend="${#fields.hasErrors('imagen')} ? 'is-invalid'" />
+                            <img id="vistaPreviaMascota" class="admin-preview rounded border mt-2" alt="Vista previa de la imagen seleccionada" hidden>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('imagen')}" th:errors="*{imagen}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descripcion" class="form-label">Descripción *</label>
+                            <textarea class="form-control" th:field="*{descripcion}" rows="3" required minlength="10" maxlength="1000"
+                                placeholder="Detalles de la mascota..."
+                                th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <a th:href="@{/admin/mascotas}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar Mascota</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Patitas Felices - Contacto')}"></head>
+<body class="contact-page">
+    <nav th:replace="~{fragments/header :: nav('contacto')}"></nav>
+    <main class="flex-grow-1">
+        <header class="container contact-section contact-hero-section">
+            <div class="contact-hero">
+                <div class="contact-hero-copy">
+                    <span class="page-eyebrow"><i class="bi bi-chat-heart" aria-hidden="true"></i> ESTAMOS PARA TI</span>
+                    <h1>Las grandes historias comienzan con una <span>conversación.</span></h1>
+                    <p>¿Tienes dudas sobre nuestras mascotas o el proceso de adopción? Estamos aquí para escucharte y ayudarte.</p>
+                    <a href="#escribenos" class="btn custom-btn">Escríbenos <i class="bi bi-arrow-down" aria-hidden="true"></i></a>
+                </div>
+                <div class="contact-hero-image"><img th:src="@{/Img/perroygato.png}" alt="Un cachorro abraza a un gatito dormido" width="1615" height="903"></div>
+            </div>
+        </header>
+
+        <section class="container contact-section contact-channels" aria-labelledby="contact-channels-title">
+            <div class="contact-heading"><span class="page-eyebrow">CONECTA CON NOSOTROS</span><h2 id="contact-channels-title">Elige cómo comunicarte</h2><p>Una consulta puede ser el comienzo de una nueva historia.</p></div>
+            <div class="row g-3 g-xl-4">
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-channel"><span class="contact-icon"><i class="bi bi-telephone" aria-hidden="true"></i></span><h3>Llámanos</h3><a href="tel:+51999888777">+51 999 888 777</a><p>Consultas sobre adopciones</p></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-channel"><span class="contact-icon"><i class="bi bi-envelope" aria-hidden="true"></i></span><h3>Escríbenos</h3><a href="mailto:patitasfelices@gmail.com">patitasfelices@gmail.com</a><p>Envíanos tus dudas</p></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-channel"><span class="contact-icon"><i class="bi bi-clock" aria-hidden="true"></i></span><h3>Horario de atención</h3><strong>Lunes a sábado</strong><p>9:00 a. m. – 6:00 p. m.</p></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-channel"><span class="contact-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><h3>Visítanos</h3><a href="#ubicacion-contacto">Lima, Perú <i class="bi bi-arrow-down" aria-hidden="true"></i></a><p>Consulta antes de venir</p></article></div>
+            </div>
+        </section>
+
+        <section id="escribenos" class="container contact-section" aria-labelledby="contact-form-title">
+            <div class="row g-4 g-xl-5 align-items-stretch">
+                <div class="col-lg-5">
+                    <aside class="contact-companion">
+                        <img th:src="@{/Img/perroinfo.jpg}" alt="Perrito con lentes, listo para escuchar tus preguntas" loading="lazy" width="720" height="720">
+                        <div class="contact-companion-copy"><span class="page-eyebrow">TE ESCUCHAMOS</span><h2>¡Nos encantará saber de ti!</h2><p>Cuéntanos tus inquietudes. Aquí todas las preguntas son bienvenidas, incluso las más pequeñas.</p><div class="contact-reassurance"><span class="contact-icon"><i class="bi bi-chat-heart" aria-hidden="true"></i></span><div><strong>Estamos contigo</strong><p>Revisaremos tu mensaje para ayudarte con el siguiente paso.</p></div></div></div>
+                    </aside>
+                </div>
+                <div class="col-lg-7">
+                    <div class="contact-form-card">
+                        <span class="page-eyebrow">CUÉNTANOS</span><h2 id="contact-form-title">Envíanos un mensaje</h2><p>Completa tus datos y cuéntanos tu consulta. Los campos con * son obligatorios.</p>
+                            <div class="alert alert-danger contact-error" role="alert" th:if="${error}" th:text="${error}">Error</div>
+                            <form th:action="@{/contacto}" th:object="${contactoForm}" method="POST" id="contact-form">
+                                <div class="mb-3">
+                                    <label for="nombre" class="form-label">Nombre completo <span aria-hidden="true">*</span></label>
+                                    <div class="contact-input-wrap"><i class="bi bi-person" aria-hidden="true"></i>
+                                    <input autocomplete="name" type="text" th:field="*{nombre}" class="form-control" maxlength="100"
+                                        minlength="3" required pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+" title="Solo letras y espacios"
+                                        placeholder="Ingresa tu nombre"
+                                        th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}"
+                                        th:errors="*{nombre}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Correo electrónico <span aria-hidden="true">*</span></label>
+                                    <div class="contact-input-wrap"><i class="bi bi-envelope" aria-hidden="true"></i>
+                                    <input autocomplete="email" type="email" th:field="*{email}" class="form-control" maxlength="100"
+                                        required pattern="[A-Za-z0-9._%+\-]+@([A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[cC][oO][mM]" title="El correo debe terminar en .com (ej. usuario@dominio.com)"
+                                        placeholder="ejemplo@correo.com"
+                                        th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}"
+                                        th:errors="*{email}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="mensaje" class="form-label">Mensaje <span aria-hidden="true">*</span></label>
+                                    <textarea th:field="*{mensaje}" class="form-control" rows="5" aria-describedby="contact-message-help" maxlength="1000" minlength="10" required
+                                        placeholder="Cuéntanos en qué podemos ayudarte..."
+                                        th:classappend="${#fields.hasErrors('mensaje')} ? 'is-invalid'"></textarea>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('mensaje')}"
+                                        th:errors="*{mensaje}"></div>
+                                    <div class="contact-field-help" id="contact-message-help"><span>Entre 10 y 1000 caracteres.</span><span id="contact-count" aria-hidden="true"></span></div>
+                                </div>
+
+                                <button type="submit" class="btn custom-btn contact-send"><i class="bi bi-send" aria-hidden="true"></i> Enviar mensaje</button>
+                                <p class="contact-privacy"><i class="bi bi-lock" aria-hidden="true"></i> Utilizaremos tus datos para atender tu consulta. No incluyas contraseñas ni información sensible.</p>
+                            </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-topics" aria-labelledby="contact-topics-title"><div class="container contact-section">
+            <div class="contact-heading"><span class="page-eyebrow">CUENTA CON NOSOTROS</span><h2 id="contact-topics-title">¿En qué podemos ayudarte?</h2><p>Selecciona un tema para empezar a redactar tu consulta.</p></div>
+            <div class="row g-3 g-xl-4">
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-topic"><span class="contact-icon"><i class="bi bi-heart" aria-hidden="true"></i></span><h3>Conocer una mascota</h3><p>Pregunta por su personalidad, características y cuidados.</p><a href="#escribenos" class="contact-topic-link" data-contact-suggestion="Hola, me gustaría recibir más información sobre una de las mascotas disponibles para adopción. ">Iniciar consulta <i class="bi bi-arrow-right" aria-hidden="true"></i></a></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-topic"><span class="contact-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span><h3>Proceso de adopción</h3><p>Resuelve tus dudas sobre los pasos para adoptar.</p><a href="#escribenos" class="contact-topic-link" data-contact-suggestion="Hola, tengo una consulta sobre el proceso de adopción. ">Iniciar consulta <i class="bi bi-arrow-right" aria-hidden="true"></i></a></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-topic"><span class="contact-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><h3>Seguimiento de solicitudes</h3><p>Consulta cómo continuar con tu solicitud.</p><a href="#escribenos" class="contact-topic-link" data-contact-suggestion="Hola, quisiera consultar sobre el estado de mi solicitud de adopción. ">Iniciar consulta <i class="bi bi-arrow-right" aria-hidden="true"></i></a></article></div>
+                <div class="col-12 col-sm-6 col-xl-3"><article class="contact-topic"><span class="contact-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></span><h3>Otras consultas</h3><p>Pregúntanos cualquier cosa relacionada con el refugio.</p><a href="#escribenos" class="contact-topic-link" data-contact-suggestion="Hola, me gustaría hacer una consulta sobre Patitas Felices. ">Iniciar consulta <i class="bi bi-arrow-right" aria-hidden="true"></i></a></article></div>
+            </div>
+        </div></section>
+
+        <section id="ubicacion-contacto" class="container contact-section" aria-labelledby="contact-map-title">
+            <div class="contact-heading"><span class="page-eyebrow">VEN A CONOCERNOS</span><h2 id="contact-map-title">Encuentra nuestro refugio</h2><p>Escríbenos para confirmar la dirección y coordinar tu visita.</p></div>
+            <div class="contact-location">
+                <div class="contact-map-wrap">
+            <iframe
+                src="https://www.google.com/maps/embed?pb=!1m16!1m12!1m3!1d975.3952683194931!2d-77.04000704122518!3d-12.072318943416503!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!2m1!1sveterniaria!5e0!3m2!1sen!2spe!4v1790553507505!5m2!1sen!2spe"
+                width="100%"
+                height="350"
+                title="Mapa de referencia en Lima"
+                class="contact-map"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin">
+            </iframe>
+                </div>
+                <div class="contact-location-copy"><span class="contact-icon"><i class="bi bi-geo-alt" aria-hidden="true"></i></span><h3>Visítanos en Lima</h3><p>Antes de venir, comunícate con nosotros para conocer la ubicación exacta y organizar tu visita.</p><div class="contact-location-hours"><i class="bi bi-clock" aria-hidden="true"></i><div><strong>Horario de atención</strong><p>Lunes a sábado · 9 a. m. – 6 p. m.</p></div></div><a class="btn custom-btn" href="#escribenos">Coordinar una visita <i class="bi bi-arrow-right" aria-hidden="true"></i></a><a class="contact-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=-12.072318943416503%2C-77.04000704122518" target="_blank" rel="noopener noreferrer">Abrir zona de referencia <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a><small>El mapa es referencial; confirma la dirección antes de desplazarte.</small></div>
+            </div>
+        </section>
+
+        <section class="container contact-section contact-last"><div class="contact-final"><div><span class="page-eyebrow"><i class="bi bi-heart" aria-hidden="true"></i> ¿TODAVÍA TIENES DUDAS?</span><h2>Estamos para acompañarte.</h2><p>Conoce nuestra guía de adopción y descubre todo lo que necesitas saber antes de recibir a tu nuevo mejor amigo.</p><a th:href="@{/adoptar}" class="btn contact-final-btn">Conocer el proceso de adopción <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div><img th:src="@{/Img/gatonav.jpg}" alt="Gatito blanco y negro con un gorrito navideño" loading="lazy" width="736" height="709"></div></section>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <!-- Modal de confirmación: se abre solo cuando el servidor procesó el mensaje correctamente -->
+    <div class="modal fade" id="modalExito" tabindex="-1" aria-hidden="true" aria-labelledby="contact-success-title" th:data-auto-abrir="${exito != null}">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content text-center p-4 contact-success">
+                <div class="modal-body">
+                    <div class="contact-success-icon">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h2 id="contact-success-title" class="h3 mb-3">¡Mensaje enviado con éxito!</h2>
+                    <p class="text-muted mb-4" th:text="${exito}">Hemos recibido tu mensaje correctamente.</p>
+                    <button type="button" class="btn custom-btn px-4" data-bs-dismiss="modal">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+    <script th:src="@{/Js/contacto.js}"></script>
+</body>
+</html>

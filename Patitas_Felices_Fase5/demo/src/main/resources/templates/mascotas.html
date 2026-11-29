@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Mascotas - Patitas Felices')}"></head>
+
+<body class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/header :: nav('mascotas')}"></nav>
+    
+    <main class="container my-5 flex-grow-1">
+        <h2 class="text-center mb-4">Nuestras Mascotas en Adopción</h2>
+
+        <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+        <div class="card shadow-sm border-0 rounded-4 p-3 mb-4 bg-white">
+            <form th:action="@{/mascotas}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label for="categoriaId" class="form-label fw-bold small mb-1"><i class="bi bi-tags-fill text-primary"></i> 1. Selecciona Categoría</label>
+                    <select id="categoriaId" name="categoriaId" class="form-select" data-reset-target="selectMascotaPublico" data-auto-submit="true">
+                        <option value="">Todas las categorías</option>
+                        <option th:each="c : ${categorias}" 
+                                th:value="${c.id}" 
+                                th:text="${c.nombre}"
+                                th:selected="${c.id == categoriaSeleccionada}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-5">
+                    <label for="selectMascotaPublico" class="form-label fw-bold small mb-1"><i class="bi bi-heart-fill text-danger"></i> 2. Selecciona Mascota</label>
+                    <select id="selectMascotaPublico" name="mascotaId" class="form-select" data-auto-submit="true">
+                        <option value="">Todas las mascotas de esta categoría</option>
+                        <option th:each="m : ${mascotasDelSelect}" 
+                                th:value="${m.id}" 
+                                th:text="${m.nombre + ' (' + m.nombreRaza + ')'}"
+                                th:selected="${m.id == mascotaSeleccionada}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-grid">
+                    <a th:href="@{/mascotas}" class="btn btn-outline-secondary" title="Quitar los filtros y ver todas las mascotas">
+                        <i class="bi bi-arrow-counterclockwise"></i> Restablecer filtros</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-4" th:each="m : ${mascotas}">
+                <div th:replace="~{fragments/mascota-card :: tarjeta(${m})}"></div>
+            </div>
+            <div class="col-12 text-center py-5" th:if="${#lists.isEmpty(mascotas)}">
+                <p class="text-muted fs-5">No se encontraron mascotas con los filtros seleccionados.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Administración - Patitas Felices')}"></head>
+
+<body class="d-flex flex-column min-vh-100 admin-page">
+
+    <nav th:replace="~{fragments/header :: nav('admin')}"></nav>
+
+    <main class="container admin-main my-4 my-lg-5 flex-grow-1">
+        <div class="admin-banner admin-banner-dashboard">
+            <div class="admin-banner-copy">
+                <span class="admin-eyebrow"><i class="bi bi-grid-1x2" aria-hidden="true"></i> GESTIÓN DEL REFUGIO</span>
+                <h1>Panel de administración</h1>
+                <p>Cada pequeña acción ayuda a cambiar una vida.</p>
+            </div>
+            <div class="admin-banner-action"><a th:href="@{/admin/mascotas(nueva=true)}"
+                        class="btn btn-primary d-flex align-items-center gap-2 text-decoration-none">
+                        <i class="bi bi-plus-circle"></i> Registrar nueva mascota
+                    </a></div>
+        </div>
+        <div class="row g-4 admin-layout">
+
+            <div class="col-12 col-lg-3 col-xl-2">
+                <div th:replace="~{fragments/sidebar :: menu('dashboard')}"></div>
+            </div>
+
+            <div class="col-12 col-lg-9 col-xl-10 admin-content">
+                
+                <h2 class="admin-section-title">Resumen del refugio</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-xl-3">
+                        <div class="admin-stat admin-stat-pets h-100">
+                            <span class="admin-stat-icon"><i class="bi bi-heart" aria-hidden="true"></i></span>
+                            <h3 th:text="${totalMascotas}">0</h3>
+                            <p>Mascotas registradas</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="admin-stat admin-stat-pending h-100">
+                            <span class="admin-stat-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+                            <h3 th:text="${pendientes}">0</h3>
+                            <p>Solicitudes pendientes</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="admin-stat admin-stat-approved h-100">
+                            <span class="admin-stat-icon"><i class="bi bi-house-heart" aria-hidden="true"></i></span>
+                            <h3 th:text="${aprobadas}">0</h3>
+                            <p>Adopciones aprobadas</p>
+                        </div>
+                    </div>
+                    <div class="col-6 col-xl-3">
+                        <div class="admin-stat admin-stat-users h-100">
+                            <span class="admin-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+                            <h3 th:text="${totalUsuarios}">0</h3>
+                            <p>Usuarios</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-7 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                <span>Solicitudes Recientes</span>
+                                <a th:href="@{/admin/solicitudes}" class="btn btn-sm btn-link text-decoration-none">Ver todas</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Interesado</th>
+                                                <th>Mascota</th>
+                                                <th>Fecha</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="sol : ${recientes}">
+                                                <td th:text="${sol.nombreCompleto}">Juan Pérez</td>
+                                                <td>
+                                                    <span th:if="${sol.mascota != null}" th:text="${sol.mascota.nombre}">Max</span>
+                                                    <span th:if="${sol.mascota == null}" class="text-muted">-</span>
+                                                </td>
+                                                <td th:text="${sol.fechaTexto}">01/01/2026</td>
+                                                <td>
+                                                    <span class="badge rounded-pill" th:text="${sol.estado}"
+                                                        th:classappend="${sol.estado?.claseBadge}">Pendiente</span>
+                                                </td>
+                                            </tr>
+                                            <tr th:if="${#lists.isEmpty(recientes)}">
+                                                <td colspan="4" class="text-center py-4 text-muted">Aún no hay solicitudes.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-5 mb-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header bg-white fw-bold">Solicitudes por estado</div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-hourglass-split text-warning"></i> Pendientes</span>
+                                    <span class="badge bg-warning text-dark rounded-pill" th:text="${pendientes}">0</span>
+                                </div>
+                                <progress class="admin-progress admin-progress-pending" th:attr="value=${pendientes},max=${totalSolicitudes > 0 ? totalSolicitudes : 1}" value="0" max="1" aria-label="Pendientes respecto al total de solicitudes"></progress>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-search text-info"></i> En revisión</span>
+                                    <span class="badge bg-info text-dark rounded-pill" th:text="${enRevision}">0</span>
+                                </div>
+                                <progress class="admin-progress admin-progress-review" th:attr="value=${enRevision},max=${totalSolicitudes > 0 ? totalSolicitudes : 1}" value="0" max="1" aria-label="En revisión respecto al total de solicitudes"></progress>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-house-heart text-success"></i> Aprobadas</span>
+                                    <span class="badge bg-success rounded-pill" th:text="${aprobadas}">0</span>
+                                </div>
+                                <progress class="admin-progress admin-progress-approved" th:attr="value=${aprobadas},max=${totalSolicitudes > 0 ? totalSolicitudes : 1}" value="0" max="1" aria-label="Aprobadas respecto al total de solicitudes"></progress>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span><i class="bi bi-x-circle text-danger"></i> Rechazadas</span>
+                                    <span class="badge bg-danger rounded-pill" th:text="${rechazadas}">0</span>
+                                </div>
+                                <progress class="admin-progress admin-progress-rejected" th:attr="value=${rechazadas},max=${totalSolicitudes > 0 ? totalSolicitudes : 1}" value="0" max="1" aria-label="Rechazadas respecto al total de solicitudes"></progress>
+                                <hr class="mt-2 mb-3">
+                                <div class="text-center text-muted small">
+                                    <i class="bi bi-info-circle"></i> Total de solicitudes:
+                                    <strong th:text="${totalSolicitudes}">0</strong>
+                                    &nbsp;|&nbsp; Categorías: <strong th:text="${totalCategorias}">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

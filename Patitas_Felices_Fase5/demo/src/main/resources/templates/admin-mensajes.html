@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Mensajes de contacto - Admin')}"></head>
+
+<body class="d-flex flex-column min-vh-100 admin-page">
+
+    <nav th:replace="~{fragments/header :: nav('admin')}"></nav>
+
+    <main class="container admin-main my-4 my-lg-5 flex-grow-1">
+        <div class="admin-banner">
+            <div class="admin-banner-copy">
+                <span class="admin-eyebrow"><i class="bi bi-envelope" aria-hidden="true"></i> GESTIÓN DEL REFUGIO</span>
+                <h1>Mensajes de contacto</h1>
+                <p>Consulta y organiza los mensajes recibidos.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 admin-layout">
+            <div class="col-12 col-lg-3 col-xl-2">
+                <div th:replace="~{fragments/sidebar :: menu('mensajes')}"></div>
+            </div>
+
+            <div class="col-12 col-lg-9 col-xl-10 admin-content">
+                <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a th:href="@{/admin/mensajes(filtro='todos')}" class="btn btn-sm"
+                        th:classappend="${filtro == 'todos'} ? 'btn-dark' : 'btn-outline-dark'">
+                        Todos <span class="badge bg-secondary" th:text="${totalMensajes}">0</span></a>
+                    <a th:href="@{/admin/mensajes(filtro='nuevos')}" class="btn btn-sm"
+                        th:classappend="${filtro == 'nuevos'} ? 'btn-danger' : 'btn-outline-danger'">
+                        Nuevos <span class="badge bg-danger" th:if="${mensajesNuevos != null}" th:text="${mensajesNuevos}">0</span></a>
+                    <a th:href="@{/admin/mensajes(filtro='leidos')}" class="btn btn-sm"
+                        th:classappend="${filtro == 'leidos'} ? 'btn-success' : 'btn-outline-success'">Leídos</a>
+                </div>
+
+                <div class="card shadow-sm mb-3" th:each="m : ${mensajes}"
+                    th:classappend="${m.nuevo} ? 'border-danger'">
+                    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <span class="fw-bold" th:text="${m.nombreCompleto}">Nombre</span>
+                            <a th:href="'mailto:' + ${m.email}" class="ms-2 text-decoration-none" th:text="${m.email}">correo@ejemplo.com</a>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <small class="text-muted" th:text="${m.fechaTexto}">01/01/2026 10:00</small>
+                            <span class="badge" th:classappend="${m.nuevo} ? 'bg-danger' : 'bg-success'"
+                                th:text="${m.nuevo} ? 'Nuevo' : 'Leído'">Nuevo</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3" style="white-space: pre-wrap;" th:text="${m.mensaje}">Mensaje</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-sm btn-primary"
+                                th:href="'mailto:' + ${m.email} + '?subject=Respuesta a tu mensaje - Patitas Felices'">
+                                <i class="bi bi-reply"></i> Responder
+                            </a>
+                            <form th:if="${m.nuevo}" th:action="@{/admin/mensajes/{id}/leido(id=${m.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="filtro" th:value="${filtro}">
+                                <button type="submit" class="btn btn-sm btn-outline-success">
+                                    <i class="bi bi-check2-circle"></i> Marcar como leído</button>
+                            </form>
+                            <form th:unless="${m.nuevo}" th:action="@{/admin/mensajes/{id}/no-leido(id=${m.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="filtro" th:value="${filtro}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-envelope"></i> Marcar como nuevo</button>
+                            </form>
+                            <form th:action="@{/admin/mensajes/eliminar/{id}(id=${m.id})}" method="post" class="d-inline"
+                                onsubmit="return confirm('¿Seguro de eliminar este mensaje?');">
+                                <input type="hidden" name="filtro" th:value="${filtro}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm" th:if="${#lists.isEmpty(mensajes)}">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        No hay mensajes en esta vista.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>

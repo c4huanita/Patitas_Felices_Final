@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Iniciar Sesión - Patitas Felices')}"></head>
+
+<body class="d-flex flex-column min-vh-100 bg-light">
+
+    <nav th:replace="~{fragments/header :: nav('login')}"></nav>
+
+    <main class="container my-5 flex-grow-1 d-flex align-items-center justify-content-center">
+        <div class="card shadow-lg border-0 rounded-4 w-100 login-panel" >
+            <div class="row g-0">
+
+                <div class="col-md-6 d-none d-md-block">
+                    <img th:src="@{/Img/happydog.jpg}"
+                        alt="Perrito feliz" class="img-fluid login-cover">
+                </div>
+
+                <div class="col-md-6 p-5 d-flex flex-column justify-content-center bg-white">
+                    <div class="text-center mb-4">
+                        <img th:src="@{/logo.ico}" alt="Logo" width="60" class="mb-3 rounded-circle">
+                        <h2 class="fw-bold">¡Hola de nuevo!</h2>
+                        <p class="text-muted">Ingresa para encontrar a tu nuevo mejor amigo</p>
+                    </div>
+
+                    <div th:if="${param.error}" class="alert alert-danger text-center py-2 mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i> Correo o contraseña incorrectos.
+                    </div>
+
+                    <div th:if="${param.adoptar}" class="alert alert-info text-center py-2 mb-3" role="alert">
+                        <i class="bi bi-info-circle-fill"></i> Inicia sesión o regístrate para solicitar la adopción de una mascota.
+                    </div>
+
+                    <div th:if="${param.logout}" class="alert alert-info text-center py-2 mb-3" role="alert">
+                        <i class="bi bi-door-open-fill"></i> Cerraste sesión correctamente.
+                    </div>
+
+                    <div th:if="${param.acceso}" class="alert alert-warning text-center py-2 mb-3" role="alert">
+                        <i class="bi bi-shield-lock-fill"></i> Debes iniciar sesión como administrador para entrar al panel.
+                    </div>
+
+                    <div th:if="${param.registrado}" class="alert alert-success text-center py-2 mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill"></i> ¡Cuenta creada con éxito! Ahora puedes iniciar sesión.
+                    </div>
+
+                    <form th:action="@{/procesar-login}" method="POST">
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label fw-bold">Correo electrónico</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                                <input id="loginEmail" type="email" pattern="[A-Za-z0-9._%+\-]+@([A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[cC][oO][mM]" name="email" class="form-control border-start-0"
+                                    placeholder="ejemplo@correo.com" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="loginPassword" class="form-label fw-bold">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                <input id="loginPassword" type="password" name="password" class="form-control border-start-0"
+                                    placeholder="••••••••" required>
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="loginPassword"
+                                    aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg custom-btn">Ingresar</button>
+                        </div>
+                        <div class="text-center mt-4">
+                            <hr>
+                            <p class="mb-0">¿No tienes cuenta? 
+                                <a th:href="@{/registro}" class="text-decoration-none fw-bold" data-bs-toggle="modal" data-bs-target="#modalRegistro">
+                                    Regístrate aquí
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal fade" id="modalRegistro" tabindex="-1" aria-hidden="true" th:data-auto-abrir="${abrirModalRegistro}">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Crear una cuenta</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <p class="text-muted small mb-4">Únete a Patitas Felices para adoptar a tu próximo compañero.</p>
+                    <form th:action="@{/registro}" th:object="${usuarioRegistro}" method="POST">
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2" role="alert">
+                            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}" class="mb-0"></p>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regNombre" class="form-label fw-bold">Nombre Completo *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+                                <input id="regNombre" type="text" th:field="*{nombre}" class="form-control border-start-0" placeholder="Ingresa tu nombre"
+                                    minlength="3" maxlength="100" required pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+" title="Solo letras y espacios"
+                                    th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label fw-bold">Correo electrónico *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+                                <input id="regEmail" type="email" th:field="*{email}" class="form-control border-start-0" placeholder="ejemplo@correo.com"
+                                    maxlength="150" required pattern="[A-Za-z0-9._%+\-]+@([A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[cC][oO][mM]" title="El correo debe terminar en .com (ej. usuario@dominio.com)"
+                                    th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                            </div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regTelefono" class="form-label fw-bold">Teléfono / Celular <span class="text-muted fw-normal">(opcional)</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-telephone"></i></span>
+                                <input id="regTelefono" type="tel" th:field="*{telefono}" class="form-control border-start-0"
+                                    placeholder="Ej. 999888777" maxlength="9" inputmode="numeric" pattern="[0-9]{9}"
+                                    title="Ingresa exactamente 9 dígitos"
+                                    th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'">
+                            </div>
+                            <div class="form-text">Se usará para autorrellenar tus solicitudes de adopción.</div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="regPassword" class="form-label fw-bold">Contraseña *</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+                                <input id="regPassword" type="password" th:field="*{password}" class="form-control border-start-0"
+                                    placeholder="Mín. 8: mayúscula, número y símbolo" required pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,60}"
+                                    title="Mínimo 8 caracteres, con una mayúscula, un número y un símbolo"
+                                    th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="regPassword"
+                                    aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            </div>
+                            <div class="form-text">Mínimo 8 caracteres, con una mayúscula, un número y un símbolo.</div>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg custom-btn">Registrarme</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+</html>

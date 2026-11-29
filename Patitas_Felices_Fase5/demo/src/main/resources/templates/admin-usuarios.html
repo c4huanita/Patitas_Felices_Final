@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('Gestión de Usuarios - Admin')}"></head>
+
+<body class="d-flex flex-column min-vh-100 admin-page">
+
+    <nav th:replace="~{fragments/header :: nav('admin')}"></nav>
+
+    <main class="container admin-main my-4 my-lg-5 flex-grow-1">
+        <div class="admin-banner">
+            <div class="admin-banner-copy">
+                <span class="admin-eyebrow"><i class="bi bi-people" aria-hidden="true"></i> GESTIÓN DEL REFUGIO</span>
+                <h1>Usuarios y roles</h1>
+                <p>Administra las cuentas y roles del sistema.</p>
+            </div>
+            <div class="admin-banner-action"><a href="#" data-bs-toggle="modal" data-bs-target="#modalUsuario" class="btn btn-primary d-flex align-items-center gap-2">
+                <i class="bi bi-plus-circle"></i> Registrar nuevo usuario
+            </a></div>
+        </div>
+
+        <div class="row g-4 admin-layout">
+            <div class="col-12 col-lg-3 col-xl-2">
+                <div th:replace="~{fragments/sidebar :: menu('usuarios')}"></div>
+            </div>
+
+            <div class="col-12 col-lg-9 col-xl-10 admin-content">
+                <div th:replace="~{fragments/alertas :: alertas}"></div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-shield-check text-primary me-2"></i>Administradores</span>
+                        <span class="badge bg-primary rounded-pill" th:text="${#lists.size(administradores)}">0</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">ID</th>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Teléfono</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u : ${administradores}">
+                                        <td class="text-center" th:text="${u.id}">1</td>
+                                        <td class="fw-bold" th:text="${u.nombre}">Luciana</td>
+                                        <td th:text="${u.email}">lu@patitas.com</td>
+                                        <td th:text="${u.telefono != null ? u.telefono : '-'}">-</td>
+                                        <td class="text-center text-nowrap">
+                                            <a th:href="@{/admin/usuarios/editar/{id}(id=${u.id})}"
+                                                class="btn btn-sm btn-outline-primary me-1">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </a>
+                                            <form th:action="@{/admin/usuarios/eliminar/{id}(id=${u.id})}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('¿Seguro de eliminar este usuario?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(administradores)}">
+                                        <td colspan="5" class="text-center py-4 text-muted">No hay administradores registrados.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-heart text-success me-2"></i>Adoptantes</span>
+                        <span class="badge bg-success rounded-pill" th:text="${#lists.size(adoptantes)}">0</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">ID</th>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Teléfono</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u : ${adoptantes}">
+                                        <td class="text-center" th:text="${u.id}">1</td>
+                                        <td class="fw-bold" th:text="${u.nombre}">Luciana</td>
+                                        <td th:text="${u.email}">lu@patitas.com</td>
+                                        <td th:text="${u.telefono != null ? u.telefono : '-'}">-</td>
+                                        <td class="text-center text-nowrap">
+                                            <a th:href="@{/admin/usuarios/editar/{id}(id=${u.id})}"
+                                                class="btn btn-sm btn-outline-primary me-1">
+                                                <i class="bi bi-pencil"></i> Editar
+                                            </a>
+                                            <form th:action="@{/admin/usuarios/eliminar/{id}(id=${u.id})}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('¿Seguro de eliminar este usuario?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i> Eliminar
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(adoptantes)}">
+                                        <td colspan="5" class="text-center py-4 text-muted">Aún no hay adoptantes registrados.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-bold">Roles del Sistema</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">ID</th>
+                                        <th>Rol</th>
+                                        <th>Regla de Asignación Automática (registro público)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="r : ${roles}">
+                                        <td class="text-center" th:text="${r.id}">1</td>
+                                        <td>
+                                            <span class="badge" th:text="${r.nombre}"
+                                                th:classappend="${r.nombre == 'Administrador'} ? 'bg-primary' : 'bg-success'">Rol</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${r.nombre == 'Administrador'}">Solo lo asigna otro administrador desde este panel.</span>
+                                            <span th:if="${r.nombre != 'Administrador'}">Todo el que se registra desde la página pública.</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Registrar / Editar Usuario -->
+    <div class="modal fade" id="modalUsuario" th:attr="data-auto-abrir=${abrirModal}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/admin/usuarios/guardar}" th:object="${usuarioNuevo}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title"
+                            th:text="${usuarioNuevo.id == null} ? 'Registrar Usuario' : 'Editar Usuario'">Usuario</h5>
+                        <a th:href="@{/admin/usuarios}" class="btn-close" aria-label="Cerrar"></a>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre completo *</label>
+                            <input type="text" class="form-control" th:field="*{nombre}" required minlength="3" maxlength="100"
+                                pattern="[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+" title="Solo letras y espacios"
+                                th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Correo electrónico *</label>
+                            <input type="email" class="form-control" th:field="*{email}" placeholder="ejemplo@correo.com" maxlength="150"
+                                pattern="[A-Za-z0-9._%+\-]+@([A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?\.)+[cC][oO][mM]" title="El correo debe terminar en .com (ej. usuario@dominio.com)"
+                                th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telefono" class="form-label">Teléfono <span class="text-muted">(opcional)</span></label>
+                            <input type="tel" class="form-control" th:field="*{telefono}" placeholder="Ej. 999888777"
+                                maxlength="9" inputmode="numeric" pattern="[0-9]{9}" title="Ingresa exactamente 9 dígitos"
+                                th:classappend="${#fields.hasErrors('telefono')} ? 'is-invalid'" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="adminPassword" class="form-label">
+                                Contraseña <span th:if="${usuarioNuevo.id == null}">*</span>
+                                <span th:if="${usuarioNuevo.id != null}" class="text-muted">- dejar vacío para conservar la actual</span>
+                            </label>
+                            <div class="input-group has-validation">
+                                <input id="adminPassword" type="password" class="form-control" th:field="*{password}"
+                                    placeholder="Mín. 8: mayúscula, número y símbolo" autocomplete="new-password"
+                                    pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{8,60}"
+                                    title="Mínimo 8 caracteres, con una mayúscula, un número y un símbolo"
+                                    th:required="${usuarioNuevo.id == null}"
+                                    th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'" />
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="adminPassword"
+                                    aria-label="Mostrar contraseña" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="rol_id" class="form-label">Rol *</label>
+                            <select class="form-select" id="rol_id" th:field="*{rol.id}"
+                                th:classappend="${#fields.hasErrors('rol')} ? 'is-invalid'">
+                                <option value="">Selecciona un rol...</option>
+                                <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <a th:href="@{/admin/usuarios}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+    <th:block th:replace="~{fragments/scripts :: scripts}"></th:block>
+</body>
+
+</html>
